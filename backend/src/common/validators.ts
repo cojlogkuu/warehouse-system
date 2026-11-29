@@ -169,16 +169,28 @@ export function IsQuantity(decimalOptions: DecimalPropertyOptions = {}): Propert
   return isDecimalString(pattern, QUANTITY_SCALE, '3.000', decimalOptions)
 }
 
+/** Settings of a calendar date property. */
+export interface CalendarDateOptions {
+  /** Whether the date must be sent; optional by default. */
+  required?: boolean
+}
+
 /**
- * Validates and documents an optional calendar date in the form `YYYY-MM-DD`; `null` is
- * rejected.
+ * Validates and documents a calendar date in the form `YYYY-MM-DD`, optional unless required;
+ * `null` is rejected.
  *
+ * @param dateOptions - Whether the date is required.
  * @returns The property decorator.
  */
-export function IsCalendarDate(): PropertyDecorator {
+export function IsCalendarDate(dateOptions: CalendarDateOptions = {}): PropertyDecorator {
+  const documentation = { type: String, format: 'date', example: '2026-11-28' }
   return applyDecorators(
-    ApiPropertyOptional({ type: String, format: 'date', example: '2026-11-28' }),
-    ValidateIf((_target, fieldValue) => fieldValue !== undefined),
+    ...(dateOptions.required
+      ? [ApiProperty(documentation)]
+      : [
+          ApiPropertyOptional(documentation),
+          ValidateIf((_target, fieldValue) => fieldValue !== undefined),
+        ]),
     IsString(),
     Matches(CALENDAR_DATE_PATTERN, { message: '$property must be a date in the form YYYY-MM-DD' }),
     IsISO8601({ strict: true }, { message: '$property must be a valid calendar date' }),

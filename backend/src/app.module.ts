@@ -9,6 +9,7 @@ import { CounterpartiesModule } from './modules/counterparties/counterparties.mo
 import { DocumentsModule } from './modules/documents/documents.module'
 import { NotificationsModule } from './modules/notifications/notifications.module'
 import { ProductsModule } from './modules/products/products.module'
+import { ReportsModule } from './modules/reports/reports.module'
 import { SettingsModule } from './modules/settings/settings.module'
 import { StockModule } from './modules/stock/stock.module'
 import { UnitsModule } from './modules/units/units.module'
@@ -32,6 +33,7 @@ import { PrismaModule } from './prisma/prisma.module'
     StockModule,
     NotificationsModule,
     DocumentsModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: MalformedBodyFilter },

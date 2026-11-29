@@ -66,3 +66,39 @@ export interface LevelFilter {
   /** Whether the stock of the products is low. */
   lowStock?: boolean
 }
+
+/**
+ * A ledger entry as the valuation strategies read it.
+ */
+export interface LedgerEntry {
+  /** Identifier of the movement. */
+  movementId: string
+  /** Product that moved. */
+  productId: string
+  /** Kind of movement; a reversal keeps the kind of the movement it reverses. */
+  type: MovementType
+  /** Signed change of the quantity. */
+  quantityDelta: Prisma.Decimal
+  /** Purchase cost per unit of a receipt and of its reversal; empty for outgoing movements. */
+  unitCost: Prisma.Decimal | null
+  /** Time of posting or cancellation. */
+  occurredAt: Date
+  /** Movement this entry reverses, or `null` for an original movement. */
+  reversalOfId: string | null
+}
+
+/**
+ * Optional conditions of the ledger reads of the reports.
+ */
+export interface LedgerFilter {
+  /** Only these products. */
+  productIds?: string[]
+  /** Only products of this category. */
+  categoryId?: string
+  /** Part of the product name or article number, case-insensitive. */
+  search?: string
+  /** Entries at or after this moment. */
+  occurredFrom?: Date
+  /** Entries before this moment. */
+  occurredBefore?: Date
+}

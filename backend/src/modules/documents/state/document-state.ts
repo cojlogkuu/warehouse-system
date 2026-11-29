@@ -48,6 +48,16 @@ export abstract class DocumentState {
   }
 
   /**
+   * Checks that the document may be printed.
+   *
+   * @param document - The document.
+   * @throws InvalidDocumentTransitionException unless the state allows it.
+   */
+  print(document: StockDocumentModel): void {
+    this.reject(`print document ${document.number}`)
+  }
+
+  /**
    * Posts the document.
    *
    * @param document - The document.

@@ -4,6 +4,9 @@ import { StockLedgerService } from '../../stock/stock-ledger.service'
 import { StockLevelService } from '../../stock/stock-level.service'
 import { WriteOffPoster } from '../posting/write-off-poster'
 import type { StockDocumentPoster } from '../posting/stock-document-poster'
+import { WriteOffActPdfBuilder } from '../printing/write-off-act-pdf-builder'
+import type { PrintableDocumentBuilder } from '../printing/printable-document-builder'
+import { PrintableDocumentDirector } from '../printing/printable-document-director'
 import { DocumentHandler } from './document-handler'
 
 /**
@@ -23,12 +26,14 @@ export class WriteOffDocumentHandler extends DocumentHandler {
    *
    * @param ledger - The stock ledger, handed to the posters it creates.
    * @param levels - The cached stock levels, handed to the posters it creates.
+   * @param director - Runs the construction steps of a printed document.
    */
   constructor(
     private readonly ledger: StockLedgerService,
     private readonly levels: StockLevelService,
+    director: PrintableDocumentDirector,
   ) {
-    super()
+    super(director)
   }
 
   /**
@@ -38,5 +43,14 @@ export class WriteOffDocumentHandler extends DocumentHandler {
    */
   protected createPoster(): StockDocumentPoster {
     return new WriteOffPoster(this.ledger, this.levels)
+  }
+
+  /**
+   * Creates the print builder of write-offs (write-off act).
+   *
+   * @returns A new `WriteOffActPdfBuilder`.
+   */
+  protected createPrintBuilder(): PrintableDocumentBuilder {
+    return new WriteOffActPdfBuilder()
   }
 }

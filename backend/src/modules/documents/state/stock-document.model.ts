@@ -45,6 +45,8 @@ export class StockDocumentModel {
   readonly counterparty: Counterparty | null
   /** Reason of a write-off. */
   readonly writeOffReason: WriteOffReason | null
+  /** Free text of the document, printed on it. */
+  readonly comment: string | null
   /** Lines in their order. */
   readonly lines: DocumentLineData[]
   /** User who posted the document; changed only by `markPosted`. */
@@ -72,6 +74,7 @@ export class StockDocumentModel {
     this.documentDate = record.documentDate
     this.counterparty = record.counterparty
     this.writeOffReason = record.writeOffReason
+    this.comment = record.comment
     this.lines = record.lines.map((line) => ({
       lineId: line.id,
       lineNo: line.lineNo,
@@ -145,6 +148,15 @@ export class StockDocumentModel {
    */
   assertDeletable(): void {
     this.state.discard(this)
+  }
+
+  /**
+   * Checks that the document may be printed.
+   *
+   * @throws InvalidDocumentTransitionException if the document is a draft.
+   */
+  assertPrintable(): void {
+    this.state.print(this)
   }
 
   /**

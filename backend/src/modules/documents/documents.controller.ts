@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   HttpStatus,
   Param,
@@ -10,12 +11,14 @@ import {
   Patch,
   Post,
   Query,
+  StreamableFile,
 } from '@nestjs/common'
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger'
 import { CurrentUser } from '../../common/decorators/current-user.decorator'
@@ -69,6 +72,26 @@ export class DocumentsController {
   @ApiOkResponse({ type: DocumentDto })
   showDocument(@Param('id', ParseUUIDPipe) id: string): Promise<DocumentDto> {
     return this.documents.findDocument(id)
+  }
+
+  /**
+   * Prints a posted or cancelled document as a PDF file (invoice, goods receipt note or
+   * write-off act), offered as a download named after the document number.
+   *
+   * @param id - Identifier of the document.
+   * @returns The PDF file.
+   */
+  @Get(':id/pdf')
+  @Header('Cache-Control', 'no-store')
+  @ApiProduces('application/pdf')
+  @ApiOkResponse({ description: 'The PDF file', schema: { type: 'string', format: 'binary' } })
+  async downloadPdf(@Param('id', ParseUUIDPipe) id: string): Promise<StreamableFile> {
+    const pdf = await this.documents.print(id)
+    return new StreamableFile(pdf.content, {
+      type: pdf.contentType,
+      disposition: `attachment; filename="${pdf.fileName}"`,
+      length: pdf.content.length,
+    })
   }
 
   /**

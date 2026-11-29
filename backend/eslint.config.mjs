@@ -30,9 +30,13 @@ export default defineConfig(
     },
   },
   {
-    // State and Template Method subclasses keep the signatures of the class diagram, even where
-    // a state or a step does not need every argument
-    files: ['src/modules/documents/state/**/*.ts', 'src/modules/documents/posting/**/*.ts'],
+    // State, Template Method and Builder classes keep the signatures of the class diagram, even
+    // where a state or a step does not need every argument
+    files: [
+      'src/modules/documents/state/**/*.ts',
+      'src/modules/documents/posting/**/*.ts',
+      'src/modules/documents/printing/**/*.ts',
+    ],
     rules: { '@typescript-eslint/no-unused-vars': ['error', { args: 'none' }] },
   },
 )

@@ -10,6 +10,7 @@ import type { Prisma } from '../../generated/prisma/client'
 import { DocumentType } from '../../generated/prisma/enums'
 import { PrismaService } from '../../prisma/prisma.service'
 import { CounterpartiesService } from '../counterparties/counterparties.service'
+import { SettingsService } from '../settings/settings.service'
 import { StockEventPublisher } from '../stock/events/stock-event-publisher'
 import type { StockChangedEvent } from '../stock/events/stock-observer'
 import { LOCKING_TRANSACTION_OPTIONS } from './documents.constants'
@@ -26,6 +27,7 @@ import type { DocumentWithLines } from './documents.types'
 import { DocumentNumberGenerator } from './document-number-generator'
 import type { DocumentHandler } from './handlers/document-handler'
 import { DocumentHandlerRegistry } from './handlers/document-handler-registry'
+import type { PdfFile } from './printing/pdf-file'
 import type { DocumentActionContext } from './state/document-state'
 import { StockDocumentModel } from './state/stock-document.model'
 
@@ -61,6 +63,7 @@ export class DocumentsService {
    * @param handlers - Finds the handler of a document type.
    * @param counterparties - Checks the counterparty of a draft.
    * @param stockEvents - Tells the observers about committed stock changes.
+   * @param settings - Provides the company details printed on documents.
    */
   constructor(
     private readonly prisma: PrismaService,
@@ -69,6 +72,7 @@ export class DocumentsService {
     private readonly handlers: DocumentHandlerRegistry,
     private readonly counterparties: CounterpartiesService,
     private readonly stockEvents: StockEventPublisher,
+    private readonly settings: SettingsService,
   ) {}
 
   /**
@@ -234,6 +238,21 @@ export class DocumentsService {
    */
   cancel(id: string, userId: string): Promise<DocumentDto> {
     return this.runLifecycleAction(id, userId, (document, context) => document.cancel(context))
+  }
+
+  /**
+   * Prints a posted or cancelled document with the print builder of its type.
+   *
+   * @param id - Identifier of the document.
+   * @returns The PDF file.
+   * @throws NotFoundException if there is no such document.
+   * @throws InvalidDocumentTransitionException if the document is a draft.
+   */
+  async print(id: string): Promise<PdfFile> {
+    const document = StockDocumentModel.fromRecord(await this.getExistingDocument(id))
+    document.assertPrintable()
+    const company = await this.settings.getCompanyDetails()
+    return this.handlers.getHandler(document.type).print(document, company)
   }
 
   /**

@@ -5,6 +5,9 @@ import { StockLevelService } from '../../stock/stock-level.service'
 import { SUPPLIER_TYPES } from '../documents.constants'
 import { ReceiptPoster } from '../posting/receipt-poster'
 import type { StockDocumentPoster } from '../posting/stock-document-poster'
+import { InvoicePdfBuilder } from '../printing/invoice-pdf-builder'
+import type { PrintableDocumentBuilder } from '../printing/printable-document-builder'
+import { PrintableDocumentDirector } from '../printing/printable-document-director'
 import { DocumentHandler } from './document-handler'
 
 /**
@@ -24,12 +27,14 @@ export class ReceiptDocumentHandler extends DocumentHandler {
    *
    * @param ledger - The stock ledger, handed to the posters it creates.
    * @param levels - The cached stock levels, handed to the posters it creates.
+   * @param director - Runs the construction steps of a printed document.
    */
   constructor(
     private readonly ledger: StockLedgerService,
     private readonly levels: StockLevelService,
+    director: PrintableDocumentDirector,
   ) {
-    super()
+    super(director)
   }
 
   /**
@@ -39,5 +44,14 @@ export class ReceiptDocumentHandler extends DocumentHandler {
    */
   protected createPoster(): StockDocumentPoster {
     return new ReceiptPoster(this.ledger, this.levels)
+  }
+
+  /**
+   * Creates the print builder of receipts (goods receipt note).
+   *
+   * @returns A new `InvoicePdfBuilder`.
+   */
+  protected createPrintBuilder(): PrintableDocumentBuilder {
+    return new InvoicePdfBuilder()
   }
 }

@@ -5,11 +5,20 @@ import { type DocumentActionContext, DocumentState } from './document-state'
 import type { StockDocumentModel } from './stock-document.model'
 
 /**
- * Concrete state POSTED: the document is part of the stock; it can only be cancelled.
+ * Concrete state POSTED: the document is part of the stock; it can be printed and cancelled.
  */
 export class PostedState extends DocumentState {
   /** Status this state stands for. */
   readonly status: DocumentStatus = DocumentStatus.POSTED
+
+  /**
+   * Allows printing: a posted document is a valid waybill or act.
+   *
+   * @param document - The document.
+   */
+  override print(document: StockDocumentModel): void {
+    // Allowed: nothing to check
+  }
 
   /**
    * Cancels the document: the handler of its type writes reversing movements, then the

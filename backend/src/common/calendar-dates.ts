@@ -9,10 +9,19 @@ export const CALENDAR_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
  * @returns The date as `YYYY-MM-DD`.
  */
 export function currentCalendarDate(): string {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear().toString()}-${month}-${day}`
+  return formatCalendarDate(new Date())
+}
+
+/**
+ * Returns the calendar date of a moment in the time zone of the server.
+ *
+ * @param moment - The moment.
+ * @returns The date as `YYYY-MM-DD`.
+ */
+export function formatCalendarDate(moment: Date): string {
+  const month = String(moment.getMonth() + 1).padStart(2, '0')
+  const day = String(moment.getDate()).padStart(2, '0')
+  return `${moment.getFullYear().toString()}-${month}-${day}`
 }
 
 /**
@@ -69,5 +78,30 @@ export function assertDateRange(fromDate: string | undefined, toDate: string | u
   // Dates in the form YYYY-MM-DD compare correctly as texts
   if (fromDate && toDate && fromDate > toDate) {
     throw new BadRequestException('from must not be after to')
+  }
+}
+
+/**
+ * Formats a moment as date and time in the time zone of the server.
+ *
+ * @param moment - The moment to format.
+ * @returns The moment as `YYYY-MM-DD HH:mm`.
+ */
+export function formatLocalDateTime(moment: Date): string {
+  const hours = String(moment.getHours()).padStart(2, '0')
+  const minutes = String(moment.getMinutes()).padStart(2, '0')
+  return `${formatCalendarDate(moment)} ${hours}:${minutes}`
+}
+
+/**
+ * Checks that a calendar date of a request is not later than today (server time zone).
+ *
+ * @param calendarDate - Date as `YYYY-MM-DD`.
+ * @param parameterName - Name of the parameter, used in the message.
+ * @throws BadRequestException if the date is in the future.
+ */
+export function assertNotFuture(calendarDate: string, parameterName: string): void {
+  if (calendarDate > currentCalendarDate()) {
+    throw new BadRequestException(`${parameterName} must not be in the future`)
   }
 }
