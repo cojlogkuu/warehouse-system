@@ -13,7 +13,8 @@ const DEFAULT_PAGE_SIZE = 20
 const MAX_PAGE_SIZE = 100
 /** Keeps the number of skipped records within what the database accepts. */
 const MAX_PAGE = 1_000_000
-const SORT_ORDERS = ['asc', 'desc'] as const
+/** Directions a list can be sorted in. */
+export const SORT_ORDERS = ['asc', 'desc'] as const
 
 /** Direction of a sorted list. */
 export type SortOrder = (typeof SORT_ORDERS)[number]

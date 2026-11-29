@@ -89,3 +89,20 @@ function readProperty(container: unknown, propertyName: string): unknown {
 export function escapeLikePattern(term: string): string {
   return term.replace(/[\\%_]/g, '\\$&')
 }
+
+/**
+ * Builds the condition of the low-stock rule: there is a threshold and the quantity is at or
+ * below it. The opposite condition is its exact complement.
+ *
+ * @param lowStock - `true` for low products, `false` for all others.
+ * @param minStockLevel - Reference to the threshold column of the products table.
+ * @returns The database filter.
+ */
+export function lowStockFilter(
+  lowStock: boolean,
+  minStockLevel: Prisma.FieldRef<'Product', 'Decimal'>,
+): Prisma.ProductWhereInput {
+  return lowStock
+    ? { minStockLevel: { gt: 0 }, quantity: { lte: minStockLevel } }
+    : { OR: [{ minStockLevel: { lte: 0 } }, { quantity: { gt: minStockLevel } }] }
+}

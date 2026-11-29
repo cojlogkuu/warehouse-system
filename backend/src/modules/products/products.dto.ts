@@ -20,9 +20,10 @@ import {
   toMoney,
   toQuantity,
 } from '../../common/validators'
-import type { Prisma } from '../../generated/prisma/client'
+import type { Prisma, Product } from '../../generated/prisma/client'
 import { CategoryDto } from '../categories/categories.dto'
 import { CounterpartySummaryDto } from '../counterparties/counterparties.dto'
+import { isLowStock } from '../stock/stock-level.service'
 import { UnitDto } from '../units/units.dto'
 
 const MAX_SKU_LENGTH = 64
@@ -208,11 +209,42 @@ export class ProductDto {
       price: toMoney(product.price),
       quantity: toQuantity(quantity),
       minStockLevel: toQuantity(minStockLevel),
-      // The same rule as the `lowStock` filter of the repository
-      lowStock: minStockLevel.greaterThan(0) && quantity.lessThanOrEqualTo(minStockLevel),
+      lowStock: isLowStock(quantity, minStockLevel),
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
+    })
+  }
+}
+
+/**
+ * The identifying data of a product, as shown next to stock movements, document lines and
+ * notifications.
+ */
+export class ProductSummaryDto {
+  /** Identifier. */
+  @ApiProperty({ format: 'uuid' })
+  id: string
+
+  /** Article number. */
+  @ApiProperty()
+  sku: string
+
+  /** Name. */
+  @ApiProperty()
+  name: string
+
+  /**
+   * Maps a stored product to its summary.
+   *
+   * @param product - Identifier, article number and name of a stored product.
+   * @returns The summary of that product.
+   */
+  static fromRecord(product: Pick<Product, 'id' | 'sku' | 'name'>): ProductSummaryDto {
+    return Object.assign(new ProductSummaryDto(), {
+      id: product.id,
+      sku: product.sku,
+      name: product.name,
     })
   }
 }

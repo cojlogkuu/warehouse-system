@@ -141,3 +141,26 @@ export class UserDto {
     })
   }
 }
+
+/**
+ * The name of a user, as shown as the author of a document or of an acknowledgement.
+ */
+export class UserSummaryDto {
+  /** Identifier. */
+  @ApiProperty({ format: 'uuid' })
+  id: string
+
+  /** Full name. */
+  @ApiProperty()
+  fullName: string
+
+  /**
+   * Maps a stored user to its summary.
+   *
+   * @param user - Identifier and name of a stored user.
+   * @returns The summary of that user.
+   */
+  static fromRecord(user: Pick<User, 'id' | 'fullName'>): UserSummaryDto {
+    return Object.assign(new UserSummaryDto(), { id: user.id, fullName: user.fullName })
+  }
+}

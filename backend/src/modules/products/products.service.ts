@@ -13,6 +13,7 @@ import {
   violatedConstraint,
 } from '../../prisma/prisma.utils'
 import { CounterpartiesService } from '../counterparties/counterparties.service'
+import { StockEventPublisher } from '../stock/events/stock-event-publisher'
 import {
   type CreateProductDto,
   ProductDto,
@@ -43,10 +44,12 @@ export class ProductsService {
    *
    * @param products - Data access for products.
    * @param counterparties - Checks the supplier of a product.
+   * @param stockEvents - Tells the observers that a low-stock threshold has changed.
    */
   constructor(
     private readonly products: ProductsRepository,
     private readonly counterparties: CounterpartiesService,
+    private readonly stockEvents: StockEventPublisher,
   ) {}
 
   /**
@@ -76,7 +79,8 @@ export class ProductsService {
   }
 
   /**
-   * Creates an active product with nothing in stock.
+   * Creates an active product with nothing in stock. A product with a threshold is low from
+   * the start, so the observers are told about it.
    *
    * @param newProduct - Data of the new product.
    * @returns The created product.
@@ -85,8 +89,9 @@ export class ProductsService {
    */
   async createProduct(newProduct: CreateProductDto): Promise<ProductDto> {
     await this.assertSupplierAllowed(newProduct.supplierId)
+    let product: ProductWithRelations
     try {
-      const product = await this.products.create({
+      product = await this.products.create({
         sku: newProduct.sku,
         name: newProduct.name,
         description: newProduct.description,
@@ -96,14 +101,18 @@ export class ProductsService {
         price: newProduct.price,
         minStockLevel: newProduct.minStockLevel,
       })
-      return ProductDto.fromRecord(product)
     } catch (error) {
       throw this.translateWriteError(error)
     }
+    if (product.minStockLevel.greaterThan(0)) {
+      await this.publishThresholdChange(product)
+    }
+    return ProductDto.fromRecord(product)
   }
 
   /**
-   * Changes, deactivates or restores a product. A supplier is checked only when it is sent.
+   * Changes, deactivates or restores a product. A supplier is checked only when it is sent. A
+   * changed low-stock threshold is published, so that the alert of the product follows it.
    *
    * @param id - Identifier of the product.
    * @param productChanges - Values to change.
@@ -114,10 +123,11 @@ export class ProductsService {
    */
   async updateProduct(id: string, productChanges: UpdateProductDto): Promise<ProductDto> {
     // An unknown product is reported before anything that is wrong with the new values
-    await this.getExistingProduct(id)
+    const previous = await this.getExistingProduct(id)
     await this.assertSupplierAllowed(productChanges.supplierId)
+    let product: ProductWithRelations
     try {
-      const product = await this.products.update(id, {
+      product = await this.products.update(id, {
         sku: productChanges.sku,
         name: productChanges.name,
         description: productChanges.description,
@@ -128,10 +138,13 @@ export class ProductsService {
         minStockLevel: productChanges.minStockLevel,
         isActive: productChanges.isActive,
       })
-      return ProductDto.fromRecord(product)
     } catch (error) {
       throw this.translateWriteError(error)
     }
+    if (!product.minStockLevel.equals(previous.minStockLevel)) {
+      await this.publishThresholdChange(product)
+    }
+    return ProductDto.fromRecord(product)
   }
 
   /**
@@ -175,6 +188,28 @@ export class ProductsService {
     if (supplierId) {
       await this.counterparties.assertCounterpartyType(supplierId, SUPPLIER_TYPES)
     }
+  }
+
+  /**
+   * Tells the stock observers that the threshold of a product has changed while its quantity
+   * stayed the same.
+   *
+   * @param product - The product as written.
+   * @returns A promise that resolves once the observers have run.
+   */
+  private publishThresholdChange(product: ProductWithRelations): Promise<void> {
+    return this.stockEvents.publish([
+      {
+        productId: product.id,
+        sku: product.sku,
+        productName: product.name,
+        previousQuantity: product.quantity,
+        newQuantity: product.quantity,
+        minStockLevel: product.minStockLevel,
+        documentId: null,
+        occurredAt: product.updatedAt,
+      },
+    ])
   }
 
   /**

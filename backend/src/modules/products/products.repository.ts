@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import type { SortOrder } from '../../common/pagination.dto'
 import type { Prisma } from '../../generated/prisma/client'
 import { PrismaService } from '../../prisma/prisma.service'
-import { escapeLikePattern } from '../../prisma/prisma.utils'
+import { escapeLikePattern, lowStockFilter } from '../../prisma/prisma.utils'
 import type { ProductSortField, ProductWithRelations } from './products.dto'
 
 /** Records loaded together with a product. */
@@ -128,11 +128,7 @@ export class ProductsRepository {
       ]
     }
     if (lowStock !== undefined) {
-      const threshold = this.prisma.product.fields.minStockLevel
-      // Low: there is a threshold and the quantity is at or below it. Otherwise: the complement
-      where.AND = lowStock
-        ? { minStockLevel: { gt: 0 }, quantity: { lte: threshold } }
-        : { OR: [{ minStockLevel: { lte: 0 } }, { quantity: { gt: threshold } }] }
+      where.AND = lowStockFilter(lowStock, this.prisma.product.fields.minStockLevel)
     }
     return where
   }

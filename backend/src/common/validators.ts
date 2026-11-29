@@ -5,6 +5,7 @@ import {
   IsAscii,
   IsBoolean,
   IsEmail,
+  IsISO8601,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -14,6 +15,7 @@ import {
   ValidateIf,
 } from 'class-validator'
 import type { Prisma } from '../generated/prisma/client'
+import { CALENDAR_DATE_PATTERN } from './calendar-dates'
 import { MAX_EMAIL_LENGTH, normalizeEmail } from './validators/email-address.decorator'
 
 const MAX_SEARCH_LENGTH = 200
@@ -33,10 +35,15 @@ const MONEY_PATTERN = /^\d{1,12}(\.\d{1,2})?$/
 /** A non-negative quantity that fits `numeric(14,3)`. */
 const QUANTITY_PATTERN = /^\d{1,11}(\.\d{1,3})?$/
 
+/** A quantity that fits `numeric(14,3)` and is greater than zero. */
+const POSITIVE_QUANTITY_PATTERN = /^(?!0+(?:\.0+)?$)\d{1,11}(\.\d{1,3})?$/
+
 /** Settings of a decimal property. */
 export interface DecimalPropertyOptions {
   /** Whether the property may be omitted; `null` is rejected either way. */
   optional?: boolean
+  /** Whether zero is rejected too. */
+  positive?: boolean
 }
 
 /**
@@ -158,7 +165,24 @@ export function IsMoney(decimalOptions: DecimalPropertyOptions = {}): PropertyDe
  * @returns The property decorator.
  */
 export function IsQuantity(decimalOptions: DecimalPropertyOptions = {}): PropertyDecorator {
-  return isDecimalString(QUANTITY_PATTERN, QUANTITY_SCALE, '3.000', decimalOptions)
+  const pattern = decimalOptions.positive ? POSITIVE_QUANTITY_PATTERN : QUANTITY_PATTERN
+  return isDecimalString(pattern, QUANTITY_SCALE, '3.000', decimalOptions)
+}
+
+/**
+ * Validates and documents an optional calendar date in the form `YYYY-MM-DD`; `null` is
+ * rejected.
+ *
+ * @returns The property decorator.
+ */
+export function IsCalendarDate(): PropertyDecorator {
+  return applyDecorators(
+    ApiPropertyOptional({ type: String, format: 'date', example: '2026-11-28' }),
+    ValidateIf((_target, fieldValue) => fieldValue !== undefined),
+    IsString(),
+    Matches(CALENDAR_DATE_PATTERN, { message: '$property must be a date in the form YYYY-MM-DD' }),
+    IsISO8601({ strict: true }, { message: '$property must be a valid calendar date' }),
+  )
 }
 
 /**
@@ -194,7 +218,7 @@ function isDecimalString(
   pattern: RegExp,
   scale: number,
   exampleText: string,
-  { optional = false }: DecimalPropertyOptions,
+  { optional = false, positive = false }: DecimalPropertyOptions,
 ): PropertyDecorator {
   const propertyDecorators = [
     ApiProperty({
@@ -205,7 +229,7 @@ function isDecimalString(
     }),
     IsString(),
     Matches(pattern, {
-      message: `$property must be a non-negative decimal string with at most ${scale.toString()} decimal places`,
+      message: `$property must be a ${positive ? 'positive' : 'non-negative'} decimal string with at most ${scale.toString()} decimal places`,
     }),
   ]
   if (optional) {

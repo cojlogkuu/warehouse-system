@@ -29,4 +29,10 @@ export default defineConfig(
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
     },
   },
+  {
+    // State and Template Method subclasses keep the signatures of the class diagram, even where
+    // a state or a step does not need every argument
+    files: ['src/modules/documents/state/**/*.ts', 'src/modules/documents/posting/**/*.ts'],
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { args: 'none' }] },
+  },
 )
