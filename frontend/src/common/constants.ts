@@ -1,0 +1,49 @@
+import type { Role } from '@/common/types'
+import type { CounterpartyType } from '@/features/counterparties/counterparties.types'
+
+/** Prefix of every API route; the development server forwards it to the backend. */
+export const API_BASE_URL = '/api'
+
+/** Roles, in the order they are offered. */
+export const ROLES = ['ADMIN', 'MANAGER', 'STOREKEEPER', 'ACCOUNTANT'] as const
+
+/** Names of the roles shown to the user. */
+export const ROLE_LABELS: Record<Role, string> = {
+  ADMIN: 'Administrator',
+  MANAGER: 'Manager',
+  STOREKEEPER: 'Storekeeper',
+  ACCOUNTANT: 'Accountant',
+}
+
+/** Counterparty types, in the order they are offered. */
+export const COUNTERPARTY_TYPES = ['SUPPLIER', 'CUSTOMER', 'BOTH'] as const
+
+/** Names of the counterparty types shown to the user. */
+export const COUNTERPARTY_TYPE_LABELS: Record<CounterpartyType, string> = {
+  SUPPLIER: 'Supplier',
+  CUSTOMER: 'Customer',
+  BOTH: 'Supplier and customer',
+}
+
+/** Roots of the query keys; a change of one kind of record invalidates every query under it. */
+export const QUERY_KEYS = {
+  session: ['session'],
+  users: ['users'],
+  categories: ['categories'],
+  units: ['units'],
+  counterparties: ['counterparties'],
+  products: ['products'],
+  settings: ['settings'],
+} as const
+
+/** Page sizes offered by paginated lists. */
+export const PAGE_SIZES = [10, 20, 50, 100] as const
+
+/** Page size of a list that was not told otherwise. */
+export const DEFAULT_PAGE_SIZE = 20
+
+/** Delay before a typed search term is sent. */
+export const SEARCH_DELAY_MS = 300
+
+/** Minimum number of characters of a password. */
+export const MIN_PASSWORD_LENGTH = 12
