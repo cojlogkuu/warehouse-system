@@ -25,7 +25,12 @@ async function bootstrap(): Promise<void> {
   const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService)
   app.setGlobalPrefix(API_PREFIX)
   app.use(cookieParser())
-  app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }), credentials: true })
+  app.enableCors({
+    origin: config.get('CORS_ORIGIN', { infer: true }),
+    credentials: true,
+    // Lets the browser client read the file name of a downloaded PDF
+    exposedHeaders: ['Content-Disposition'],
+  })
   app.use(requireJsonBody)
   app.useBodyParser('json')
   setupSwagger(app)
