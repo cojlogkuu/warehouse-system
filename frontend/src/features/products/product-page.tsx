@@ -19,6 +19,7 @@ import { ProductDetails } from '@/features/products/product-details'
 import { ProductEditor } from '@/features/products/product-editor'
 import { productQuery, refreshProducts, setProductActive } from '@/features/products/products.api'
 import type { Product } from '@/features/products/products.types'
+import { ProductMovementsPanel } from '@/features/stock/product-movements-panel'
 
 /**
  * Reads the filters of the list the visitor came from.
@@ -154,6 +155,7 @@ export function ProductPage() {
             <ProductDetails product={product} />
           )}
         </Panel>
+        <ProductMovementsPanel productId={product.id} />
       </div>
       {isConfirming && (
         <ConfirmDialog

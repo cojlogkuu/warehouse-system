@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { joinClassNames } from '@/common/format'
 import type { SortOrder } from '@/common/types'
 import { ErrorState } from '@/components/error-state'
@@ -55,6 +55,8 @@ interface DataTableProps<Row> {
   sorting?: TableSorting
   /** Whether the shown rows are about to be replaced. */
   isStale?: boolean
+  /** Content shown in a full-width row below a record, or `null` while it is collapsed. */
+  renderExpansion?: (row: Row) => ReactNode
 }
 
 /**
@@ -74,6 +76,7 @@ export function DataTable<Row>({
   emptyState,
   sorting,
   isStale,
+  renderExpansion,
 }: DataTableProps<Row>) {
   const frameClassName = 'bg-surface rounded-md border'
   if (!rows) {
@@ -155,27 +158,36 @@ export function DataTable<Row>({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={rowKey(row)}
-                  className="group hover:bg-surface-sunken [&:last-child>td]:border-b-0"
-                >
-                  {columns.map((column) => (
-                    <td
-                      key={column.header}
-                      className={joinClassNames(
-                        'border-b px-3 py-2 align-top',
-                        column.isNumeric && 'figure',
-                        column.isActions &&
-                          'bg-surface group-hover:bg-surface-sunken sticky right-0 w-px border-l whitespace-nowrap xl:border-l-0',
-                        column.className,
-                      )}
-                    >
-                      {column.renderCell(row)}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {rows.map((row) => {
+                const expansion = renderExpansion?.(row)
+                return (
+                  <Fragment key={rowKey(row)}>
+                    <tr className="group hover:bg-surface-sunken [&:last-child>td]:border-b-0">
+                      {columns.map((column) => (
+                        <td
+                          key={column.header}
+                          className={joinClassNames(
+                            'border-b px-3 py-2 align-top',
+                            column.isNumeric && 'figure',
+                            column.isActions &&
+                              'bg-surface group-hover:bg-surface-sunken sticky right-0 w-px border-l whitespace-nowrap xl:border-l-0',
+                            column.className,
+                          )}
+                        >
+                          {column.renderCell(row)}
+                        </td>
+                      ))}
+                    </tr>
+                    {expansion && (
+                      <tr className="[&:last-child>td]:border-b-0">
+                        <td colSpan={columns.length} className="bg-paper border-b px-3 py-3">
+                          {expansion}
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
             </tbody>
           </table>
         </div>

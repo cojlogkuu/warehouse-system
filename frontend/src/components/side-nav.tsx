@@ -5,6 +5,7 @@ import { joinClassNames } from '@/common/format'
 import { Button } from '@/components/button'
 import { requestLogout } from '@/features/auth/auth.api'
 import { useAuth } from '@/features/auth/use-auth'
+import { NotificationBell } from '@/features/notifications/notification-bell'
 import { NAVIGATION_GROUPS } from '@/routes/navigation'
 
 /**
@@ -44,10 +45,13 @@ export function SideNav({ onNavigate }: SideNavProps) {
 
   return (
     <div className="bg-surface border-line-strong flex w-54 flex-col overflow-y-auto border-r">
-      <Link to="/" onClick={onNavigate} className="mx-4 block border-b py-4">
-        <span className="text-section block font-serif font-semibold">Warehouse</span>
-        <span className="caption-label">Inventory ledger</span>
-      </Link>
+      <div className="mx-4 flex items-start justify-between gap-2 border-b py-4">
+        <Link to="/" onClick={onNavigate} className="block">
+          <span className="text-section block font-serif font-semibold">Warehouse</span>
+          <span className="caption-label">Inventory ledger</span>
+        </Link>
+        {allows('handleNotifications') && <NotificationBell />}
+      </div>
       <nav aria-label="Main" className="flex-1 py-3">
         {groups.map((group) => (
           <div key={group.caption} className="mb-4">
@@ -55,7 +59,12 @@ export function SideNav({ onNavigate }: SideNavProps) {
             <ul>
               {group.links.map((link) => (
                 <li key={link.path}>
-                  <NavLink to={link.path} onClick={onNavigate} className={navClassName}>
+                  <NavLink
+                    to={link.path}
+                    end={link.isExact ?? false}
+                    onClick={onNavigate}
+                    className={navClassName}
+                  >
                     {link.label}
                   </NavLink>
                 </li>

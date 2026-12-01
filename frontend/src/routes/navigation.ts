@@ -8,6 +8,8 @@ export interface NavigationLink {
   path: string
   /** Capability a user needs to see it. */
   capability: Capability
+  /** Whether it is active only on its own address, not on the addresses below it. */
+  isExact?: boolean
 }
 
 /** Entries that belong together. */
@@ -20,6 +22,38 @@ export interface NavigationGroup {
 
 /** The side navigation. A user sees the entries of their capabilities only. */
 export const NAVIGATION_GROUPS: NavigationGroup[] = [
+  {
+    caption: 'Overview',
+    links: [{ label: 'Dashboard', path: '/', capability: 'viewStock', isExact: true }],
+  },
+  {
+    caption: 'Warehouse',
+    links: [
+      { label: 'Stock', path: '/stock', capability: 'viewStock' },
+      { label: 'Movements', path: '/movements', capability: 'viewStock' },
+      { label: 'Notifications', path: '/notifications', capability: 'handleNotifications' },
+    ],
+  },
+  {
+    caption: 'Documents',
+    links: [
+      { label: 'Receipts', path: '/receipts', capability: 'viewDocuments' },
+      { label: 'Shipments', path: '/shipments', capability: 'viewDocuments' },
+      { label: 'Write-offs', path: '/write-offs', capability: 'viewDocuments' },
+    ],
+  },
+  {
+    caption: 'Reports',
+    links: [
+      { label: 'Stock on a date', path: '/reports/stock-on-date', capability: 'viewStockReports' },
+      {
+        label: 'Movement dynamics',
+        path: '/reports/movement-dynamics',
+        capability: 'viewStockReports',
+      },
+      { label: 'Valuation', path: '/reports/valuation', capability: 'viewValuation' },
+    ],
+  },
   {
     caption: 'Catalog',
     links: [

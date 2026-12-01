@@ -6,6 +6,8 @@ const ICON_PATHS = {
   search: 'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3',
   ascending: 'M4 10l4-4 4 4',
   descending: 'M4 6l4 4 4-4',
+  bell: 'M4 11V7a4 4 0 0 1 8 0v4l1.5 1.5h-11L4 11zM6.5 14h3',
+  download: 'M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10',
 } as const
 
 /** Props of an icon. */

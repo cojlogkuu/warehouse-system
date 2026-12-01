@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import type { BaseSyntheticEvent } from 'react'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
-import { applyServerErrors, type FieldMessages } from '@/common/form-errors'
+import { applyServerErrors, type FieldLocator, type FieldMessages } from '@/common/form-errors'
 
 /** What a form needs to save itself. */
 interface SaveFormOptions<Values extends FieldValues, Output, Saved> {
@@ -13,6 +13,8 @@ interface SaveFormOptions<Values extends FieldValues, Output, Saved> {
   onSaved: (saved: Saved) => unknown
   /** Server messages that belong to a field. */
   fieldMessages?: FieldMessages<Values>
+  /** Finds the field of messages whose field depends on their content. */
+  locateField?: FieldLocator<Values>
 }
 
 /**
@@ -27,12 +29,13 @@ export function useSaveForm<Values extends FieldValues, Output, Saved>({
   saveValues,
   onSaved,
   fieldMessages,
+  locateField,
 }: SaveFormOptions<Values, Output, Saved>) {
   const saving = useMutation({
     mutationFn: saveValues,
     onSuccess: onSaved,
     onError: (error) => {
-      applyServerErrors(error, form, fieldMessages)
+      applyServerErrors(error, form, fieldMessages, locateField)
     },
   })
   /**

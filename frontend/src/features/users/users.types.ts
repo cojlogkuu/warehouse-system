@@ -33,3 +33,9 @@ export interface UserFilter {
   role?: Role | undefined
   isActive?: boolean | undefined
 }
+
+/** The part of a user that a record carries with it. */
+export interface UserSummary {
+  id: string
+  fullName: string
+}

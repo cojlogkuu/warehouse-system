@@ -85,7 +85,13 @@ export class DocumentsRepository {
       [
         this.prisma.stockDocument.findMany({
           where,
-          orderBy: [{ [sortBy]: sortOrder }, { id: sortOrder }],
+          // Drafts have no posting time; they follow the posted documents in both directions
+          orderBy: [
+            sortBy === 'postedAt'
+              ? { postedAt: { sort: sortOrder, nulls: 'last' } }
+              : { [sortBy]: sortOrder },
+            { id: sortOrder },
+          ],
           skip: (page - 1) * pageSize,
           take: pageSize,
           include: RELATIONS,

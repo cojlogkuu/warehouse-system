@@ -1,4 +1,9 @@
-import axios, { isAxiosError, isCancel, type InternalAxiosRequestConfig } from 'axios'
+import axios, {
+  isAxiosError,
+  isCancel,
+  type AxiosError,
+  type InternalAxiosRequestConfig,
+} from 'axios'
 import { toApiError } from '@/api/api-error'
 import { endSession, readAccessToken, refreshSession } from '@/api/session-tokens'
 import { API_BASE_URL } from '@/common/constants'
@@ -58,10 +63,33 @@ httpClient.interceptors.request.use((requestConfig) => {
   return requestConfig
 })
 
+/**
+ * Turns the JSON error body of a file download back into data. A request with
+ * `responseType: 'blob'` receives every body as a `Blob`, so the server's message would be lost.
+ *
+ * @param error - The failed request; its body is replaced in place.
+ * @returns A promise that resolves once the body is readable.
+ */
+async function readBlobBody(error: AxiosError): Promise<void> {
+  const { response } = error
+  if (!(response?.data instanceof Blob) || !response.data.type.includes('json')) {
+    return
+  }
+  try {
+    response.data = JSON.parse(await response.data.text()) as unknown
+  } catch {
+    // An unreadable body leaves the general message of the status
+    response.data = null
+  }
+}
+
 httpClient.interceptors.response.use(undefined, async (error: unknown) => {
   // A request the application gave up itself is not a failure of the server
   if (isCancel(error)) {
     throw error
+  }
+  if (isAxiosError(error)) {
+    await readBlobBody(error)
   }
   if (
     !isAxiosError(error) ||

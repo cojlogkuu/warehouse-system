@@ -47,3 +47,10 @@ export interface ProductFilter {
   sortBy: ProductSortField
   sortOrder: SortOrder
 }
+
+/** The part of a product that a document line, a movement or an alert carries with it. */
+export interface ProductSummary {
+  id: string
+  sku: string
+  name: string
+}

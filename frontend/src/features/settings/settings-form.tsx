@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { VALUATION_LABELS } from '@/common/constants'
 import { formatTimestamp } from '@/common/format'
 import { pickDirtyFields, requiredText } from '@/common/form-schemas'
 import { useSaveForm } from '@/common/use-save-form'
@@ -14,13 +15,7 @@ import { TextArea } from '@/components/text-area'
 import { TextField } from '@/components/text-field'
 import { useToast } from '@/components/use-toast'
 import { saveSettings, settingsQuery } from '@/features/settings/settings.api'
-import type { Settings, ValuationMethod } from '@/features/settings/settings.types'
-
-const VALUATION_LABELS: Record<ValuationMethod, string> = {
-  FIFO: 'FIFO (first in, first out)',
-  WEIGHTED_AVERAGE: 'Weighted average',
-  LAST_PURCHASE_PRICE: 'Last purchase price',
-}
+import type { Settings } from '@/features/settings/settings.types'
 
 const settingsSchema = z.object({
   companyName: requiredText(200, 'Enter the company name'),
