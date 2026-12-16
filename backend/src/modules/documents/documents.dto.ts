@@ -29,7 +29,7 @@ import { lineAmount, StockDocumentModel } from './state/stock-document.model'
 
 const MAX_COMMENT_LENGTH = 2000
 const MAX_LINES = 200
-const DOCUMENT_SORT_FIELDS = ['documentDate', 'number', 'createdAt'] as const
+const DOCUMENT_SORT_FIELDS = ['documentDate', 'number', 'createdAt', 'postedAt'] as const
 
 /** Field the document list can be sorted by. */
 export type DocumentSortField = (typeof DOCUMENT_SORT_FIELDS)[number]

@@ -1,1 +1,119 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/source-serif-4/400.css';
+@import '@fontsource/source-serif-4/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 @import 'tailwindcss';
+
+/* The default palette, radii and shadows are removed: only the tokens below exist. */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  --color-paper: #f4f1ea;
+  --color-surface: #fbf9f4;
+  --color-surface-sunken: #eeeae0;
+
+  --color-ink: #1b1a17;
+  --color-ink-muted: #5e594f;
+  --color-ink-subtle: #736c5f;
+
+  --color-line: #ddd7c9;
+  --color-line-strong: #b9b09d;
+  --color-field: #8f8776;
+
+  --color-accent: #1f4e5a;
+  --color-accent-hover: #173d46;
+  --color-accent-soft: #e2ebea;
+
+  --color-positive: #3e6a3a;
+  --color-positive-soft: #e9efe2;
+  --color-positive-line: #a8be9f;
+
+  --color-caution: #82600f;
+  --color-caution-soft: #f4ead2;
+  --color-caution-line: #d6be86;
+
+  --color-critical: #963a2d;
+  --color-critical-hover: #7c2f24;
+  --color-critical-soft: #f5e2dd;
+  --color-critical-line: #d7a69c;
+
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Source Serif 4', ui-serif, Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --text-caption: 0.6875rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--letter-spacing: 0.08em;
+  --text-table: 0.84375rem;
+  --text-table--line-height: 1.25rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.625rem;
+  --text-title: 1.625rem;
+  --text-title--line-height: 2rem;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+
+  --shadow-*: initial;
+  --shadow-overlay: 0 10px 30px rgb(27 26 23 / 0.16), 0 1px 2px rgb(27 26 23 / 0.1);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+
+  ::placeholder {
+    color: var(--color-ink-subtle);
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Small tracked capitals of table headers and section captions. */
+@utility caption-label {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+/* Numbers, quantities and money: equal digit widths, aligned to the right. */
+@utility figure {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
