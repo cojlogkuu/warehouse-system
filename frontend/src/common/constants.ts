@@ -58,7 +58,7 @@ export const DEFAULT_PAGE_SIZE = 20
 export const SEARCH_DELAY_MS = 300
 
 /** Minimum number of characters of a password. */
-export const MIN_PASSWORD_LENGTH = 12
+export const MIN_PASSWORD_LENGTH = 5
 
 /** Names of the document types shown to the user. */
 export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {

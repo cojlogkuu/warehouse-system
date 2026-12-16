@@ -8,7 +8,7 @@ export const REFRESH_COOKIE_NAME = 'refresh_token'
 export const BCRYPT_COST = 12
 
 /** Minimum number of characters of a password. */
-export const MIN_PASSWORD_LENGTH = 12
+export const MIN_PASSWORD_LENGTH = 5
 
 /** Maximum size of a password: bcrypt ignores everything after this number of bytes. */
 export const MAX_PASSWORD_BYTES = 72
